@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KISI Weekly Picks — Generator Email</title>
+<style>
+  :root{
+    --green-dark:#0F2F24;
+    --green-deep:#143C2D;
+    --green-mid:#1a5c3a;
+    --green-accent:#20B15A;
+    --green-cta:#22C55E;
+    --bg:#F3F6F5;
+    --card:#FFFFFF;
+    --border:#E4ECE8;
+    --text-muted:#6B7D74;
+    --text-soft:#7d8d85;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI',Arial,Helvetica,sans-serif;
+    background:var(--bg);
+    color:#1c2b24;
+  }
+  .app{display:flex;min-height:100vh;}
+  .form-panel{
+    width:480px;
+    min-width:480px;
+    background:#fff;
+    border-right:1px solid var(--border);
+    overflow-y:auto;
+    height:100vh;
+    position:sticky;
+    top:0;
+  }
+  .preview-panel{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:24px;
+  }
+  .form-header{
+    background:var(--green-dark);
+    color:#fff;
+    padding:22px 24px;
+    position:sticky;
+    top:0;
+    z-index:5;
+  }
+  .form-header h1{margin:0;font-size:18px;}
+  .form-header p{margin:4px 0 0;font-size:12px;color:#a8dfc4;}
+  .form-body{padding:8px 24px 40px;}
+  .section{
+    border:1px solid var(--border);
+    border-radius:12px;
+    margin:16px 0;
+    overflow:hidden;
+    background:#fff;
+  }
+  .section-head{
+    background:#F5F9F7;
+    padding:12px 16px;
+    font-weight:bold;
+    font-size:14px;
+    color:var(--green-deep);
+    cursor:pointer;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    user-select:none;
+  }
+  .section-head .arrow{transition:transform .2s;font-size:12px;color:var(--text-soft);}
+  .section.collapsed .arrow{transform:rotate(-90deg);}
+  .section-content{padding:16px;display:block;}
+  .section.collapsed .section-content{display:none;}
+  label{
+    display:block;
+    font-size:11px;
+    font-weight:bold;
+    color:var(--text-muted);
+    margin:10px 0 4px;
+    text-transform:uppercase;
+    letter-spacing:.3px;
+  }
+  input[type=text], textarea, select{
+    width:100%;
+    padding:9px 10px;
+    border:1px solid #d8e2dd;
+    border-radius:8px;
+    font-size:13px;
+    font-family:inherit;
+    background:#FAFCFB;
+  }
+  textarea{resize:vertical;min-height:52px;}
+  .row2{display:flex;gap:8px;}
+  .row2 > div{flex:1;}
+  .item-card{
+    border:1px solid #e4ece8;
+    border-radius:10px;
+    padding:12px;
+    margin-bottom:10px;
+    background:#FAFCFB;
+    position:relative;
+  }
+  .item-card .item-title{
+    font-size:11px;
+    font-weight:bold;
+    color:var(--green-accent);
+    margin-bottom:4px;
+  }
+  .btn{
+    display:inline-block;
+    padding:9px 14px;
+    border-radius:20px;
+    border:none;
+    font-size:12px;
+    font-weight:bold;
+    cursor:pointer;
+  }
+  .btn-add{background:#e4f5e9;color:#1c8a4c;width:100%;margin-top:4px;}
+  .btn-remove{background:#fdecec;color:#d93025;position:absolute;top:8px;right:8px;padding:4px 9px;font-size:11px;}
+  .btn-download{
+    background:var(--green-cta);
+    color:#fff;
+    padding:16px 24px;
+    border-radius:28px;
+    width:100%;
+    font-size:15px;
+    box-shadow:0 2px 0 #16994A;
+    margin-top:10px;
+  }
+  .btn-download:hover{opacity:.95;}
+  .preview-topbar{
+    width:100%;
+    max-width:600px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+  }
+  .preview-topbar h2{font-size:15px;margin:0;color:var(--green-deep);}
+  .preview-frame-wrap{
+    width:600px;
+    max-width:100%;
+    background:#fff;
+    border-radius:8px;
+    box-shadow:0 4px 24px rgba(0,0,0,0.08);
+    overflow:hidden;
+  }
+  iframe{width:100%;border:none;display:block;}
+  .hint{font-size:11px;color:#8a9792;margin-top:2px;line-height:1.5;}
+  .badge-note{
+    display:inline-block;
+    background:#EEF8F2;
+    color:#20B15A;
+    font-size:10px;
+    font-weight:bold;
+    padding:2px 8px;
+    border-radius:10px;
+    margin-left:6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ FORM PANEL ============ -->
+  <div class="form-panel">
+    <div class="form-header">
+      <h1>📧 KISI Weekly Picks — Generator</h1>
+      <p>Isi data, lalu download HTML siap kirim</p>
+    </div>
+
+    <div class="form-body" id="formBody">
+
+      <!-- HEADER -->
+      <div class="section">
+        <div class="section-head" onclick="toggleSection(this)">🟢 Header &amp; Preheader <span class="arrow">▼</span></div>
+        <div class="section-content">
+          <label>Tanggal Edisi</label>
+          <input type="text" id="editionDate" value="15 Juli 2026">
+
+          <label>Preheader (teks preview di inbox)</label>
+          <textarea id="preheader">Insight Money Syariah return 5.80% + PBS038 yield 6.95% — cek sebelum BI Rate Decision Senin ini →</textarea>
+
+          <label>Judul Hero (baris 1)</label>
+          <input type="text" id="heroLine1" value="Temukan Peluang">
+          <label>Judul Hero (baris 2)</label>
+          <input type="text" id="heroLine2" value="Investasi Minggu Ini">
+        </div>
+      </div>
+
+      <!-- MARKET SNAPSHOT -->
+      <div class="section">
+        <div class="section-head" onclick="toggleSection(this)">📊 Market Snapshot <span class="arrow">▼</span></div>
+        <div class="section-content">
+          <div class="row2">
+            <div><label>IHSG</label><input type="text" id="ihsg" value="+0.82%"></div>
+            <div><label>USD/IDR</label><input type="text" id="usdidr" value="16.315"></div>
+          </div>
+          <div class="row2">
+            <div><label>BI Rate</label><input type="text" id="birate" value="5.25%"></div>
+            <div><label>Inflasi</label><input type="text" id="inflasi" value="3.10%"></div>
+          </div>
+          <label>Narasi Singkat (boleh pakai emoji)</label>
+          <textarea id="marketNarrative">💡 IHSG menguat 3 hari beruntun, ditopang penguatan sektor perbankan dan konsumer.</textarea>
+        </div>
+      </div>
+
+      <!-- FUND SPOTLIGHT -->
+      <div class="section">
+        <div class="section-head" onclick="toggleSection(this)">💎 Fund Spotlight <span class="arrow">▼</span></div>
+        <div class="section-content">
+          <div class="item-card">
+            <div class="item-title">FEATURED FUND</div>
+            <label>Badge</label>
+            <input type="text" id="ff_badge" value="🔥 PALING DIMINATI">
+            <div class="row2">
+              <div><label>Kategori</label><input type="text" id="ff_category" value="PASAR UANG"></div>
+              <div><label>Nama Fund</label><input type="text" id="ff_name" value="Insight Money Syariah"></div>
+            </div>
+            <label>Return 1 Tahun</label>
+            <input type="text" id="ff_return" value="8.21%">
+            <div class="row2">
+              <div><label>Risiko</label>
+                <select id="ff_risk">
+                  <option value="🟢 Rendah">🟢 Rendah</option>
+                  <option value="🟡 Sedang" selected>🟡 Sedang</option>
+                  <option value="🔴 Tinggi">🔴 Tinggi</option>
+                </select>
+              </div>
+              <div><label>Min. Investasi</label><input type="text" id="ff_min" value="Rp10.000"></div>
+            </div>
+            <label>AUM</label>
+            <input type="text" id="ff_aum" value="Rp1.2 T">
+            <label>Link "Lihat Detail"</label>
+            <input type="text" id="ff_link" value="#">
+          </div>
+
+          <div id="fundPicksList"></div>
+          <button class="btn btn-add" onclick="addFundPick()">+ Tambah Fund Quick Pick</button>
+        </div>
+      </div>
+
+      <!-- BOND SPOTLIGHT -->
+      <div class="section">
+        <div class="section-head" onclick="toggleSection(this)">💎 Bond Spotlight <span class="arrow">▼</span></div>
+        <div class="section-content">
+          <div class="item-card">
+            <div class="item-title">BEST BOND (Hero)</div>
+            <div class="row2">
+              <div><label>Tipe</label><input type="text" id="bb_type" value="Government Bond"></div>
+              <div><label>Kode Bond</label><input type="text" id="bb_code" value="PBS038"></div>
+            </div>
+            <label>Yield To Maturity</label>
+            <input type="text" id="bb_ytm" value="8.21%">
+            <div class="row2">
+              <div><label>Rating</label><input type="text" id="bb_rating" value="AAA Pefindo"></div>
+              <div><label>Jatuh Tempo</label><input type="text" id="bb_maturity" value="2031"></div>
+            </div>
+            <label>Min. Investasi</label>
+            <input type="text" id="bb_min" value="Rp10.000.000">
+          </div>
+
+          <div id="bondPicksList"></div>
+          <button class="btn btn-add" onclick="addBondPick()">+ Tambah Bond Quick Pick</button>
+        </div>
+      </div>
+
+      <!-- INVESTMENT CALENDAR -->
+      <div class="section">
+        <div class="section-head" onclick="toggleSection(this)">📅 Investment Calendar <span class="arrow">▼</span></div>
+        <div class="section-content">
+          <div id="calendarList"></div>
+          <button class="btn btn-add" onclick="addCalendarItem()">+ Tambah Agenda</button>
+        </div>
+      </div>
+
+      <!-- ACADEMY SPOTLIGHT -->
+      <div class="section">
+        <div class="section-head" onclick="toggleSection(this)">🎓 Academy Spotlight <span class="arrow">▼</span></div>
+        <div class="section-content">
+          <div class="item-card">
+            <div class="item-title">FEATURED WEBINAR</div>
+            <label>Badge Tanggal (mis. 🔴 29 Juli 2026)</label>
+            <input type="text" id="wb_dateBadge" value="🔴 29 Juli 2026">
+            <label>Judul Webinar</label>
+            <input type="text" id="wb_title" value="Analisis Risiko dan Potensi dalam Pemilihan Saham">
+            <div class="row2">
+              <div><label>Pembicara</label><input type="text" id="wb_speaker" value="Azharys Hardian"></div>
+              <div><label>Tanggal</label><input type="text" id="wb_date" value="29 Juli 2026"></div>
+            </div>
+            <div class="row2">
+              <div><label>Waktu</label><input type="text" id="wb_time" value="16.30 WIB"></div>
+              <div><label>Platform</label><input type="text" id="wb_platform" value="Zoom Meeting"></div>
+            </div>
+            <label>Deskripsi Singkat</label>
+            <textarea id="wb_desc">Pelajari faktor-faktor penting dalam mengevaluasi sebuah saham, memahami keseimbangan antara risiko dan potensi keuntungan, serta membangun keputusan investasi yang lebih terukur.</textarea>
+            <label>Link Daftar Webinar</label>
+            <input type="text" id="wb_link" value="https://lynk.id/kisi/lLrwjrp">
+          </div>
+
+          <div id="classesList"></div>
+          <button class="btn btn-add" onclick="addClass()">+ Tambah Upcoming Class</button>
+
+          <label style="margin-top:16px;">Link "Lihat Seluruh Jadwal Academy"</label>
+          <input type="text" id="academyAllLink" value="https://s.id/Jadwal_Edukasi_KISI">
+        </div>
+      </div>
+
+      <!-- PROMO -->
+      <div class="section">
+        <div class="section-head" onclick="toggleSection(this)">📢 Promo Banner <span class="arrow">▼</span></div>
+        <div class="section-content">
+          <label>URL Gambar Banner Promo</label>
+          <input type="text" id="promoImg" value="https://lh3.googleusercontent.com/pw/AP1GczNMzqDjxXkQQG1ei7iOxtGPqQrrb0vhERktvqM-TZrHIe83Euzt5gTa0foH1pL_pfzsTiCzcLbLFV92XoNsNzp_DSxZqIhFT2l_NwH6hmfKh2tuDl0TMXiXOA-Q70TlDH53xFhoWUBpMzLjs-lk0mQ=w1701-h957-s-no-gm?authuser=0">
+          <label>Link Klik Banner</label>
+          <input type="text" id="promoLink" value="https://s.id/5xDayaBeli">
+          <label>Link Tombol "Cek Promo Lainnya"</label>
+          <input type="text" id="promoCta" value="#">
+        </div>
+      </div>
+
+      <button class="btn btn-download" onclick="downloadHTML()">⬇ Download HTML Email</button>
+      <div class="hint" style="text-align:center;margin-top:8px;">File akan otomatis ter-download dan siap diupload ke ESP / dikirim manual.</div>
+    </div>
+  </div>
+
+  <!-- ============ PREVIEW PANEL ============ -->
+  <div class="preview-panel">
+    <div class="preview-topbar">
+      <h2>👁️ Live Preview</h2>
+      <button class="btn" style="background:#F5F9F7;color:#143C2D;" onclick="renderPreview()">🔄 Refresh Preview</button>
+    </div>
+    <div class="preview-frame-wrap">
+      <iframe id="previewFrame" height="900"></iframe>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============== STATE ============== */
+let fundPicks = [
+  {category:"REKSA DANA PASAR UANG", risk:"🔴 Risiko Tinggi", name:"IDX30 Index Fund", min:"Rp10.000", aum:"Rp640 M", ret:"15.36%"},
+  {category:"REKSA DANA INDEKS", risk:"🟡 Risiko Sedang", name:"IDX30 Index Fund", min:"Rp10.000", aum:"Rp640 M", ret:"15.36%"}
+];
+let bondPicks = [
+  {badge:"BEST PRICE", code:"FR0001", min:"Rp10.000.000", maturity:"16 Juli 2030", ytm:"6.36%"},
+  {badge:"BEST DEAL", code:"FR0002", min:"Rp10.000.000", maturity:"16 Juli 2030", ytm:"5.36%"}
+];
+let calendarItems = [
+  {day:"SEN", date:"15", title:"BI Rate Decision", desc:"Konsensus: Tetap di 5.25%"},
+  {day:"RAB", date:"17", title:"IPO PT XYZ", desc:"Listing Perdana di BEI"},
+  {day:"KAM", date:"18", title:"Cum Dividend BBCA", desc:"Terakhir membeli saham untuk memperoleh dividen."},
+  {day:"JUM", date:"19", title:"US CPI", desc:"Data inflasi Amerika Serikat."}
+];
+let classes = [
+  {photo:"https://lh3.googleusercontent.com/pw/AP1GczNRAUErldm2usj-i4h684ahouVtryMaa4hNE5n1GRnP8qNaNEJIWfijJDDvWtTkjh-ahgpJW_pv0h81HmxB1kzb0zoaj1yU9ACPOoZbqhSuMRUboaqrbDPNThmZsHVz0D4R09TgADFRHu7DIulPoi2N=w957-h957-s-no-gm?authuser=0", title:"Cara Mudah Diversifikasi Investasi", when:"28 Juli 2026 • 16.30 WIB • Online Webinar", speaker:"Ahmad Faris, Investment Specialist KISI"},
+  {photo:"https://lh3.googleusercontent.com/pw/AP1GczNRAUErldm2usj-i4h684ahouVtryMaa4hNE5n1GRnP8qNaNEJIWfijJDDvWtTkjh-ahgpJW_pv0h81HmxB1kzb0zoaj1yU9ACPOoZbqhSuMRUboaqrbDPNThmZsHVz0D4R09TgADFRHu7DIulPoi2N=w957-h957-s-no-gm?authuser=0", title:"Temukan Momentum Trading dengan Analisa Teknikal", when:"28 Juli 2026 • 16.30 WIB • Online Webinar", speaker:"Ahmad Faris, Investment Specialist KISI"}
+];
+
+function toggleSection(headEl){
+  headEl.parentElement.classList.toggle('collapsed');
+}
+
+function esc(str){
+  const d = document.createElement('div');
+  d.innerText = str;
+  return d.innerHTML;
+}
+
+/* ============== DYNAMIC LIST RENDERERS ============== */
+function renderFundPicks(){
+  const wrap = document.getElementById('fundPicksList');
+  wrap.innerHTML = fundPicks.map((f,i)=>`
+    <div class="item-card">
+      <button class="btn btn-remove" onclick="removeFundPick(${i})">✕</button>
+      <div class="item-title">FUND PICK #${i+1}</div>
+      <label>Kategori Badge</label>
+      <input type="text" value="${esc(f.category)}" oninput="fundPicks[${i}].category=this.value">
+      <label>Badge Risiko</label>
+      <select onchange="fundPicks[${i}].risk=this.value">
+        <option value="🟢 Risiko Rendah" ${f.risk==="🟢 Risiko Rendah"?"selected":""}>🟢 Risiko Rendah</option>
+        <option value="🟡 Risiko Sedang" ${f.risk==="🟡 Risiko Sedang"?"selected":""}>🟡 Risiko Sedang</option>
+        <option value="🔴 Risiko Tinggi" ${f.risk==="🔴 Risiko Tinggi"?"selected":""}>🔴 Risiko Tinggi</option>
+      </select>
+      <label>Nama Fund</label>
+      <input type="text" value="${esc(f.name)}" oninput="fundPicks[${i}].name=this.value">
+      <div class="row2">
+        <div><label>Min. Investasi</label><input type="text" value="${esc(f.min)}" oninput="fundPicks[${i}].min=this.value"></div>
+        <div><label>AUM</label><input type="text" value="${esc(f.aum)}" oninput="fundPicks[${i}].aum=this.value"></div>
+      </div>
+      <label>Return 1 Tahun</label>
+      <input type="text" value="${esc(f.ret)}" oninput="fundPicks[${i}].ret=this.value">
+    </div>
+  `).join('');
+}
+function addFundPick(){ fundPicks.push({category:"REKSA DANA PASAR UANG", risk:"🟡 Risiko Sedang", name:"Nama Fund Baru", min:"Rp10.000", aum:"Rp0 M", ret:"0.00%"}); renderFundPicks(); }
+function removeFundPick(i){ fundPicks.splice(i,1); renderFundPicks(); }
+
+function renderBondPicks(){
+  const wrap = document.getElementById('bondPicksList');
+  wrap.innerHTML = bondPicks.map((b,i)=>`
+    <div class="item-card">
+      <button class="btn btn-remove" onclick="removeBondPick(${i})">✕</button>
+      <div class="item-title">BOND PICK #${i+1}</div>
+      <label>Badge (mis. BEST PRICE)</label>
+      <input type="text" value="${esc(b.badge)}" oninput="bondPicks[${i}].badge=this.value">
+      <label>Kode Bond</label>
+      <input type="text" value="${esc(b.code)}" oninput="bondPicks[${i}].code=this.value">
+      <div class="row2">
+        <div><label>Min. Investasi</label><input type="text" value="${esc(b.min)}" oninput="bondPicks[${i}].min=this.value"></div>
+        <div><label>Jatuh Tempo</label><input type="text" value="${esc(b.maturity)}" oninput="bondPicks[${i}].maturity=this.value"></div>
+      </div>
+      <label>Yield To Maturity</label>
+      <input type="text" value="${esc(b.ytm)}" oninput="bondPicks[${i}].ytm=this.value">
+    </div>
+  `).join('');
+}
+function addBondPick(){ bondPicks.push({badge:"BEST DEAL", code:"FR0000", min:"Rp10.000.000", maturity:"01 Jan 2030", ytm:"0.00%"}); renderBondPicks(); }
+function removeBondPick(i){ bondPicks.splice(i,1); renderBondPicks(); }
+
+function renderCalendar(){
+  const wrap = document.getElementById('calendarList');
+  wrap.innerHTML = calendarItems.map((c,i)=>`
+    <div class="item-card">
+      <button class="btn btn-remove" onclick="removeCalendarItem(${i})">✕</button>
+      <div class="item-title">AGENDA #${i+1}</div>
+      <div class="row2">
+        <div><label>Hari (3 huruf)</label><input type="text" value="${esc(c.day)}" oninput="calendarItems[${i}].day=this.value"></div>
+        <div><label>Tanggal</label><input type="text" value="${esc(c.date)}" oninput="calendarItems[${i}].date=this.value"></div>
+      </div>
+      <label>Judul Event</label>
+      <input type="text" value="${esc(c.title)}" oninput="calendarItems[${i}].title=this.value">
+      <label>Deskripsi</label>
+      <input type="text" value="${esc(c.desc)}" oninput="calendarItems[${i}].desc=this.value">
+    </div>
+  `).join('');
+}
+function addCalendarItem(){ calendarItems.push({day:"SEN", date:"01", title:"Judul Event", desc:"Deskripsi singkat."}); renderCalendar(); }
+function removeCalendarItem(i){ calendarItems.splice(i,1); renderCalendar(); }
+
+function renderClasses(){
+  const wrap = document.getElementById('classesList');
+  wrap.innerHTML = classes.map((c,i)=>`
+    <div class="item-card">
+      <button class="btn btn-remove" onclick="removeClass(${i})">✕</button>
+      <div class="item-title">UPCOMING CLASS #${i+1}</div>
+      <label>URL Foto Pembicara</label>
+      <input type="text" value="${esc(c.photo)}" oninput="classes[${i}].photo=this.value">
+      <label>Judul Kelas</label>
+      <input type="text" value="${esc(c.title)}" oninput="classes[${i}].title=this.value">
+      <label>Tanggal • Waktu • Platform</label>
+      <input type="text" value="${esc(c.when)}" oninput="classes[${i}].when=this.value">
+      <label>Pembicara</label>
+      <input type="text" value="${esc(c.speaker)}" oninput="classes[${i}].speaker=this.value">
+    </div>
+  `).join('');
+}
+function addClass(){ classes.push({photo:"", title:"Judul Kelas Baru", when:"01 Jan 2026 • 16.30 WIB • Online Webinar", speaker:"Nama Speaker, Investment Specialist KISI"}); renderClasses(); }
+function removeClass(i){ classes.splice(i,1); renderClasses(); }
+
+/* ============== BUILD FINAL HTML ============== */
+function v(id){ return document.getElementById(id).value; }
+
+function buildEmailHTML(){
+  const fundPickRows = fundPicks.map(f => `
+<tr>
+<td style="padding:16px 0;border-top:1px solid #ECEFEE;">
+<table width="100%">
+<tr>
+<td style="padding:0px;">
+<table role="presentation" cellpadding="0" cellspacing="0">
+<tr>
+<td style="background:#e4f5e9;color:#1c8a4c;font-size:10px;font-weight:bold;padding:5px 12px;border-radius:20px;">${esc(f.category)}</td>
+<td style="background:#ffffff;color:#123827;font-size:10px;font-weight:bold;padding:5px 12px;border-radius:20px;">${esc(f.risk)}</td>
+</tr>
+</table>
+<div style="padding-top:10px;font-size:24px;font-weight:bold;color:#123827;">${esc(f.name)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="font-size:0;line-height:0;">&nbsp;</td></tr></table>
+<div style="height:8px;"></div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr>
+<td width="34%" valign="top"><div style="font-size:10px;color:#7d8d85;">Min. Investasi</div><div style="padding-top:4px;font-size:14px;font-weight:bold;color:#123827;">${esc(f.min)}</div></td>
+<td width="33%" valign="top"><div style="font-size:10px;color:#7d8d85;">AUM</div><div style="padding-top:4px;font-size:14px;font-weight:bold;color:#123827;">${esc(f.aum)}</div></td>
+<td width="33%" valign="top"><div style="font-size:10px;color:#7d8d85;">Return 1 Tahun</div><div class="stat-num" style="padding-top:4px;font-size:28px;font-weight:bold;color:#20b15a;">${esc(f.ret)}</div></td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</td>
+</tr>`).join('');
+
+  const bondPickRows = bondPicks.map((b,i) => `
+<tr>
+<td style="padding:18px 0;border-top:1px solid #ECEFEE;${i===bondPicks.length-1?"border-bottom:1px solid #ECEFEE;":""}">
+<table role="presentation" cellpadding="0" cellspacing="0">
+<tr><td style="background:#e4f5e9;color:#1c8a4c;font-size:10px;font-weight:bold;padding:5px 12px;border-radius:20px;">${esc(b.badge)}</td></tr>
+</table>
+<div style="padding-top:10px;font-size:24px;font-weight:bold;color:#123827;">${esc(b.code)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="font-size:0;line-height:0;">&nbsp;</td></tr></table>
+<div style="height:8px;"></div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr>
+<td width="34%" valign="top"><div style="font-size:10px;color:#7d8d85;">Min. Investasi</div><div style="padding-top:4px;font-size:14px;font-weight:bold;color:#123827;">${esc(b.min)}</div></td>
+<td width="33%" valign="top"><div style="font-size:10px;color:#7d8d85;">Jatuh Tempo</div><div style="padding-top:4px;font-size:14px;font-weight:bold;color:#123827;">${esc(b.maturity)}</div></td>
+<td width="33%" valign="top"><div style="font-size:10px;color:#7d8d85;">Yield To Maturity</div><div class="stat-num" style="padding-top:4px;font-size:28px;font-weight:bold;color:#20b15a;">${esc(b.ytm)}</div></td>
+</tr>
+</table>
+</td>
+</tr>`).join('');
+
+  const calendarRows = calendarItems.map((c,i) => `
+<tr>
+<td width="72" align="center" valign="top" style="padding:18px;${i<calendarItems.length-1?"border-bottom:1px solid #EEF2F1;":""}">
+<div style="font-size:12px;color:#7A8C84;">${esc(c.day)}</div>
+<div style="padding-top:4px;font-size:24px;font-weight:bold;color:#143C2D;">${esc(c.date)}</div>
+</td>
+<td style="padding:18px;${i<calendarItems.length-1?"border-bottom:1px solid #EEF2F1;":""}">
+<div style="font-size:15px;font-weight:bold;color:#143C2D;">${esc(c.title)}</div>
+<div style="padding-top:6px;font-size:13px;color:#7A8C84;">${esc(c.desc)}</div>
+</td>
+</tr>`).join('');
+
+  const classRows = classes.map(c => `
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:10px;">
+<tr>
+<td width="60" style="padding:14px 0 14px 14px;" valign="top">
+<img src="${esc(c.photo)}" width="56" height="56" alt="Foto Pembicara" style="border-radius:50%;display:block;object-fit:cover;">
+</td>
+<td style="padding:14px 14px 14px 12px;" valign="top">
+<b style="color:#123827;font-size:15px;">${esc(c.title)}</b><br>
+<span style="color:#60746b;font-size:12px;">${esc(c.when)}</span><br>
+<span style="color:#3c4c45;font-size:12px;">Bersama <b>${esc(c.speaker)}</b></span>
+</td>
+</tr>
+</table>
+<table width="100%" cellpadding="0" cellspacing="0"><tr><td height="10"></td></tr></table>`).join('');
+
+  return `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="x-apple-disable-message-reformatting">
+<title>KISI Weekly Investment Picks</title>
+</head>
+
+<body style="margin:0;padding:0;background-color:#F3F6F5;">
+
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">
+${esc(v('preheader'))}
+</div>
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">
+&#8203;&#847; &#8203;&#847; &#8203;&#847; &#8203;&#847; &#8203;&#847; &#8203;&#847; &#8203;&#847; &#8203;&#847; &#8203;&#847; &#8203;&#847;
+</div>
+
+<center style="width:100%;background-color:#F3F6F5;">
+<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="background:#F3F6F5;">
+<tr>
+<td align="center">
+
+<table role="presentation" width="600" border="0" cellpadding="0" cellspacing="0" style="width:600px; max-width:600px; background:#FFFFFF;font-family:Arial,Helvetica,sans-serif;">
+
+<!-- HERO -->
+<tr>
+<td style="background:#0F2F24;padding:20px 40px;">
+<table width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td valign="middle">
+<img src="https://lh3.googleusercontent.com/pw/AP1GczOdShPykgJLBSOxR2vXok_-zC7vR6LiDC3vRkFsT0Jf2FslnXw4XYnZrbwzfdpaB6D06PyFJPkw7bPbHLtiXtBVZeE5c9ywKVq0Q5JoI3WwKlCZH_4-YfMjBa4w4nUIxizs66uOoYNhPdcfv-fNvnU=w1920-h330-s-no-gm?authuser=0" alt="Korea Investment &amp; Sekuritas Indonesia" width="160" style="width:180px;height:auto;display:block;border:none;">
+</td>
+<td align="right" valign="middle">
+<table cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td bgcolor="#1a4a2e" style="border:1px solid #3a7a5a;border-radius:6px;padding:5px 12px;">
+<span style="font-size:10px;color:#a8dfc4;font-weight:bold;letter-spacing:1px;font-family:Arial,sans-serif;text-transform:uppercase;">WEEKLY INVESTMENT PICKS</span>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+<div style="height:28px;"></div>
+<div style="font-size:38px;line-height:44px;font-weight:bold;color:#FFFFFF;">
+${esc(v('heroLine1'))}<br>${esc(v('heroLine2'))}
+</div>
+<div style="height:6px;"></div>
+<div style="font-size:17px;line-height:28px;color:#CFE7DA;">
+${esc(v('editionDate'))}
+</div>
+<div style="height:5px;"></div>
+</td>
+</tr>
+
+<!-- MARKET SNAPSHOT -->
+<tr>
+<td style="padding:40px;">
+<div style="font-size:28px;font-weight:bold;color:#143C2D;">Market Snapshot</div>
+<div style="height:5px;"></div>
+<div style="font-size:14px;line-height:24px;color:#6B7D74;">Ringkasan kondisi pasar minggu ini.</div>
+<div style="height:10px;"></div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr>
+<td width="25%" style="padding:6px;">
+<table width="100%" style="background:#F5F9F7;border:1px solid #E4ECE8;border-radius:12px;">
+<tr><td align="center" style="padding:20px;">
+<div style="font-size:12px;color:#7E8F87;">IHSG</div>
+<div style="padding-top:8px;font-size:24px;font-weight:bold;color:#143C2D;">${esc(v('ihsg'))}</div>
+</td></tr>
+</table>
+</td>
+<td width="25%" style="padding:6px;">
+<table width="100%" style="background:#F5F9F7;border:1px solid #E4ECE8;border-radius:12px;">
+<tr><td align="center" style="padding:20px;">
+<div style="font-size:12px;color:#7E8F87;">USD/IDR</div>
+<div style="padding-top:8px;font-size:24px;font-weight:bold;color:#143C2D;">${esc(v('usdidr'))}</div>
+</td></tr>
+</table>
+</td>
+<td width="25%" style="padding:6px;">
+<table width="100%" style="background:#F5F9F7;border:1px solid #E4ECE8;border-radius:12px;">
+<tr><td align="center" style="padding:20px;">
+<div style="font-size:12px;color:#7E8F87;">BI Rate</div>
+<div style="padding-top:8px;font-size:24px;font-weight:bold;color:#143C2D;">${esc(v('birate'))}</div>
+</td></tr>
+</table>
+</td>
+<td width="25%" style="padding:6px;">
+<table width="100%" style="background:#F5F9F7;border:1px solid #E4ECE8;border-radius:12px;">
+<tr><td align="center" style="padding:20px;">
+<div style="font-size:12px;color:#7E8F87;">Inflasi</div>
+<div style="padding-top:8px;font-size:24px;font-weight:bold;color:#143C2D;">${esc(v('inflasi'))}</div>
+</td></tr>
+</table>
+</td>
+</tr>
+</table>
+<div style="height:16px;"></div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F9F7;border-radius:10px;">
+<tr><td style="padding:14px 18px;font-size:12px;line-height:20px;color:#556861;">
+${esc(v('marketNarrative'))}
+</td></tr>
+</table>
+</td>
+</tr>
+
+<!-- FUND SPOTLIGHT -->
+<tr>
+<td style="padding:0px 40px 20px 40px;">
+<h2 style="margin:0;font-size:28px;font-family:Arial,Helvetica,sans-serif;color:#143C2D;">💎 Fund Spotlight</h2>
+<p style="margin:10px 0 14px;font-size:14px;line-height:24px;color:#6B7D74;font-family:Arial,Helvetica,sans-serif;">Pilihan reksa dana terbaik minggu ini berdasarkan performa pada masing-masing kategori.</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #CFE3D9;border-radius:18px;background:#FAFCFB;box-shadow:0 1px 4px rgba(20,60,45,0.06);">
+<tr>
+<td style="padding:28px;">
+<table width="100%">
+<tr>
+<td valign="top">
+<table role="presentation" cellpadding="0" cellspacing="0">
+<tr><td style="display:inline-block;padding:8px 14px;background:#FFF1E7;border-radius:20px;font-size:12px;font-weight:bold;color:#D9720C;">${esc(v('ff_badge'))}</td></tr>
+</table>
+<div style="height:16px;"></div>
+<div style="font-size:13px;color:#20B15A;font-weight:bold;">${esc(v('ff_category'))}</div>
+<div style="font-size:30px;font-weight:bold;color:#143C2D;line-height:38px;">${esc(v('ff_name'))}</div>
+<div style="height:10px;"></div>
+<table width="100%">
+<tr>
+<td width="100%">
+<div style="font-size:12px;color:#7d8d85;">Return 1 Tahun</div>
+<div class="stat-num" style="padding-top:4px;font-size:36px;font-weight:bold;color:#20b15a;">${esc(v('ff_return'))}</div>
+<div style="height:14px;"></div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="border-top:1px solid #eef2f0;font-size:0;line-height:0;">&nbsp;</td></tr></table>
+<div style="height:14px;"></div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr>
+<td width="34%" valign="top"><div style="font-size:11px;color:#7d8d85;">Risiko</div><div style="padding-top:4px;font-size:14px;font-weight:bold;color:#123827;">${esc(v('ff_risk'))}</div></td>
+<td width="33%" valign="top"><div style="font-size:11px;color:#7d8d85;">Min. Investasi</div><div style="padding-top:4px;font-size:14px;font-weight:bold;color:#123827;">${esc(v('ff_min'))}</div></td>
+<td width="33%" valign="top"><div style="font-size:11px;color:#7d8d85;">AUM</div><div style="padding-top:4px;font-size:14px;font-weight:bold;color:#123827;">${esc(v('ff_aum'))}</div></td>
+</tr>
+</table>
+<div align="center" style="padding-top:16px;">
+<a href="${esc(v('ff_link'))}" style="background:#123827;color:#fff;text-decoration:none;font-size:13px;padding:11px 24px;border-radius:24px;display:inline-block;">Lihat Detail</a>
+</div>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+
+<div style="height:28px;"></div>
+
+<div style="font-size:18px;font-weight:bold;color:#143C2D;padding-bottom:14px;">Top Return by Category</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+${fundPickRows}
+</table>
+
+<div style="height:5px;"></div>
+<div align="center">
+<a href="#" style="display:inline-block;padding:13px 28px;background:#FFFFFF;border:2px solid #143C2D;border-radius:30px;color:#143C2D;font-weight:bold;text-decoration:none;">Lihat Semua Reksa Dana →</a>
+</div>
+
+</td>
+</tr>
+
+<!-- BOND SPOTLIGHT -->
+<tr>
+<td style="padding:20px 40px 50px 40px;">
+<h2 style="margin:0;font-size:28px;font-family:Arial,Helvetica,sans-serif;color:#143C2D;">💎 Bond Spotlight</h2>
+<p style="margin:10px 0 14px;font-size:14px;line-height:24px;color:#6B7D74;font-family:Arial,Helvetica,sans-serif;">Obligasi pilihan minggu ini berdasarkan analisis tim KISI.</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAFCFB;border:1px solid #DCE9E3;border-radius:18px;">
+<tr>
+<td style="padding:28px;">
+<table width="100%" cellpadding="0" cellspacing="0">
+<tr>
+<td valign="top">
+<div style="display:inline-block;padding:8px 14px;background:#FFF8E9;border-radius:20px;font-size:12px;font-weight:bold;color:#C97A00;">BEST BOND</div>
+<div style="height:16px;"></div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr>
+<td width="50%" valign="top">
+<div style="font-size:12px;font-weight:bold;color:#C97A00;">${esc(v('bb_type'))}</div>
+<div style="font-size:34px;font-weight:bold;color:#143C2D;">${esc(v('bb_code'))}</div>
+</td>
+<td width="50%" valign="top">
+<div style="font-size:12px;color:#7d8d85;">Yield To Maturity</div>
+<div class="stat-num" style="font-size:34px;font-weight:bold;color:#20b15a;">${esc(v('bb_ytm'))}</div>
+</td>
+</tr>
+</table>
+<div style="height:14px;"></div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="border-top:1px solid #eef2f0;font-size:0;line-height:0;">&nbsp;</td></tr></table>
+<div style="height:14px;"></div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr>
+<td width="34%" valign="top"><div style="font-size:11px;color:#7d8d85;">Rating</div><div style="padding-top:4px;font-size:14px;font-weight:bold;color:#123827;">${esc(v('bb_rating'))}</div></td>
+<td width="33%" valign="top"><div style="font-size:11px;color:#7d8d85;">Jatuh Tempo</div><div style="padding-top:4px;font-size:14px;font-weight:bold;color:#123827;">${esc(v('bb_maturity'))}</div></td>
+<td width="33%" valign="top"><div style="font-size:11px;color:#7d8d85;">Min. Investasi</div><div style="padding-top:4px;font-size:14px;font-weight:bold;color:#123827;">${esc(v('bb_min'))}</div></td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+<div style="height:28px;"></div>
+</td>
+</tr>
+</table>
+
+<div style="height:32px;"></div>
+
+<div style="font-size:18px;font-weight:bold;color:#143C2D;padding-bottom:14px;">Bond Picks Lainnya</div>
+<table width="100%" cellpadding="0" cellspacing="0">
+${bondPickRows}
+</table>
+
+<div style="height:28px;"></div>
+<div align="center">
+<a href="#" style="display:inline-block;padding:13px 28px;background:#FFFFFF;border:2px solid #143C2D;color:#143C2D;text-decoration:none;font-weight:bold;border-radius:28px;">Lihat Semua Bond →</a>
+</div>
+
+</td>
+</tr>
+
+<!-- INVESTMENT CALENDAR -->
+<tr>
+<td style="padding:0 40px 50px 40px;">
+<h2 style="margin:0;font-size:28px;font-family:Arial,Helvetica,sans-serif;color:#143C2D;">📅 Investment Calendar</h2>
+<p style="margin:10px 0 28px;font-size:15px;line-height:24px;color:#6B7D74;">Agenda penting yang berpotensi memengaruhi pergerakan pasar minggu ini.</p>
+<table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E5ECE8;border-radius:16px;background:#FFFFFF;">
+${calendarRows}
+</table>
+</td>
+</tr>
+
+<!-- ACADEMY SPOTLIGHT -->
+<tr>
+<td style="padding:0 40px 60px 40px;">
+<h2 style="margin:0;font-size:28px;font-family:Arial,Helvetica,sans-serif;color:#143C2D;">🎓 Academy Spotlight</h2>
+<p style="margin:10px 0 28px;font-size:15px;line-height:24px;color:#6B7D74;">Ikuti webinar pilihan minggu ini dan tingkatkan pengetahuan investasimu bersama Investment Specialist KISI.</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAFCFB;border:1px solid #DCE9E3;border-radius:18px;">
+<tr>
+<td style="padding:28px;">
+<table role="presentation" cellpadding="0" cellspacing="0">
+<tr>
+<td style="display:inline-block;padding:8px 14px;background:#EEF8F2;border-radius:20px;font-size:12px;font-weight:bold;color:#20B15A;">⭐ WEBINAR PILIHAN</td>
+<td style="padding-left:8px;">
+<span style="display:inline-block;padding:8px 14px;background:#FDECEC;border-radius:20px;font-size:12px;font-weight:bold;color:#D93025;">${esc(v('wb_dateBadge'))}</span>
+</td>
+</tr>
+</table>
+<div style="height:18px;"></div>
+<div style="font-size:28px;font-weight:bold;line-height:36px;color:#143C2D;">${esc(v('wb_title'))}</div>
+<div style="height:20px;"></div>
+<table width="100%">
+<tr>
+<td width="50%" valign="top">
+<div style="font-size:12px;color:#8A9792;">Pembicara</div>
+<div style="padding-top:6px;font-weight:bold;color:#143C2D;">${esc(v('wb_speaker'))}</div>
+<div style="padding-top:18px;font-size:12px;color:#8A9792;">Tanggal</div>
+<div style="padding-top:6px;font-weight:bold;color:#143C2D;">${esc(v('wb_date'))}</div>
+</td>
+<td width="50%" valign="top">
+<div style="font-size:12px;color:#8A9792;">Waktu</div>
+<div style="padding-top:6px;font-weight:bold;color:#143C2D;">${esc(v('wb_time'))}</div>
+<div style="padding-top:18px;font-size:12px;color:#8A9792;">Platform</div>
+<div style="padding-top:6px;font-weight:bold;color:#143C2D;">${esc(v('wb_platform'))}</div>
+</td>
+</tr>
+</table>
+<div style="height:24px;"></div>
+<div style="background:#FFFFFF;border-left:5px solid #20B15A;padding:18px;font-size:14px;line-height:24px;color:#556861;">
+${esc(v('wb_desc'))}
+</div>
+<div style="height:24px;"></div>
+<div align="center">
+<a href="${esc(v('wb_link'))}" style="display:inline-block;background:#22C55E;padding:16px 30px;border-radius:28px;color:#FFFFFF;font-weight:bold;text-decoration:none;font-size:16px;box-shadow:0 2px 0 #16994A;;">Daftar Webinar →</a>
+</div>
+</td>
+</tr>
+</table>
+
+<div style="height:30px;"></div>
+
+<div style="font-size:18px;font-weight:bold;color:#143C2D;padding-bottom:14px;">Upcoming Classes</div>
+
+${classRows}
+
+<div style="height:28px;"></div>
+<div align="center">
+<a href="${esc(v('academyAllLink'))}" style="display:inline-block;padding:13px 28px;background:#FFFFFF;border:2px solid #143C2D;border-radius:28px;font-size:15px;font-weight:bold;color:#143C2D;text-decoration:none;">Lihat Seluruh Jadwal Academy</a>
+</div>
+
+</td>
+</tr>
+
+<!-- PROMO KISI -->
+<tr>
+<td style="padding:36px;" align="center">
+<div style="margin-top:0px;">
+<a href="${esc(v('promoLink'))}">
+<img src="${esc(v('promoImg'))}" style="width:100%; max-width: 100%; border-radius:10px; display:block; border: none;" alt="Promo KISI" />
+</a>
+</div>
+<div style="height:22px;"></div>
+<table role="presentation" cellpadding="0" cellspacing="0">
+<tr>
+<td bgcolor="#22C55E" style="border-radius:30px;">
+<a href="${esc(v('promoCta'))}" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:bold;color:#FFFFFF;text-decoration:none;">Cek Promo Lainnya</a>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+
+<!-- FOOTER / COMPLIANCE -->
+<tr>
+<td align="center" style="background-color:#f8f9fb; padding:24px 24px 20px 24px;">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+<td align="center" style="padding-bottom:16px;">
+<img src="https://lh3.googleusercontent.com/pw/AP1GczMokHSE6LTDHRvc8YYNdmVbJKg3_N5IHHGoaSN_GMAbnCK_i6JPXqMhIcfozVwOCS2dYTFRs6GQKSqzJcfsY1bybKOPk7RNxFrTdLRes9GQEWL8GsdsnTk2N4p_g0HJP4S6mABph86dkeDct9hgl6Tr=w1598-h509-s-no-gm?authuser=0" alt="Logo KISI" width="140" style="display:inline-block; width:140px; height:auto; border:none;">
+</td>
+</tr>
+</table>
+
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr><td align="center" style="padding-bottom:8px;"><p style="margin:0; font-family:Arial, sans-serif; font-size:13px; color:#2b2b2b; font-weight:bold;">Download aplikasi iKISI</p></td></tr>
+<tr>
+<td align="center" style="padding-bottom:20px;">
+<table border="0" cellpadding="0" cellspacing="0">
+<tr>
+<td style="padding:0 4px;">
+<a href="https://play.google.com/store/apps/details?id=com.koreainvestment.indonesia" target="_blank">
+<img src="https://lh3.googleusercontent.com/pw/AP1GczNdRpPk36M3xWxRrJEeyitIkKjSwXhliCuY2kwSIVnyzBt-nsqclXMRH2F3BOB6tispC5oP4NtV_7BTdQXsPyrg4J5knNHwef36_Zm7h1V9CaTv-qyOcmZY3yQSFdVN7o9HdncG9rmNoZ5n896GOEP9=w1351-h412-s-no-gm?authuser=0" alt="Google Play" height="32" style="display:block; height:32px; width:auto; border:none;">
+</a>
+</td>
+<td style="padding:0 4px;">
+<a href="https://apps.apple.com/us/app/ikisi-stock-investing-app/id6736644271" target="_blank">
+<img src="https://lh3.googleusercontent.com/pw/AP1GczN5wZ1C76HJ1CmymmyKfDbNeBvbPESm5wy7oVEYr_ajPUb25Cv_4VX9F9CYgiVKS4jR3FZyVKNWUKn0HKWXHP8aSuSnKvg8vH_dWcHYkqLn38IOQbaKh4l5C_FTuHDq5iUTdHoIQOfEjBj4HNbcGDby=w1351-h425-s-no-gm?authuser=0" alt="App Store" height="32" style="display:block; height:32px; width:auto; border:none;">
+</a>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr><td align="center" style="padding-bottom:6px;"><p style="margin:0; font-family:Arial, sans-serif; font-size:13px; color:#2b2b2b; font-weight:bold;">Hubungi Kami</p></td></tr>
+<tr>
+<td align="center" style="padding-bottom:20px;">
+<p style="margin:0; font-family:Arial, sans-serif; font-size:13px; color:#666666; line-height:1.8;">
+📞 <a href="tel:+622129911911" style="color:#666666; text-decoration:none;">021 2991 1911</a>
+&nbsp;&nbsp;|&nbsp;&nbsp;
+💬 <a href="https://wa.me/628151881911" target="_blank" style="color:#666666; text-decoration:none;">WhatsApp KISI</a>
+&nbsp;&nbsp;|&nbsp;&nbsp;
+📧 <a href="mailto:cc@kisi.co.id" style="color:#666666; text-decoration:none;">cc@kisi.co.id</a>
+</p>
+</td>
+</tr>
+</table>
+
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr><td align="center" style="padding-bottom:10px;"><p style="margin:0; font-family:Arial, sans-serif; font-size:13px; color:#666666;">Ikuti kami di media sosial:</p></td></tr>
+<tr>
+<td align="center" style="padding-bottom:20px;">
+<table border="0" cellpadding="0" cellspacing="0">
+<tr>
+<td style="padding:0 6px;"><a href="https://www.facebook.com/koreainvestment.id/" target="_blank"><img src="https://lh3.googleusercontent.com/pw/AP1GczPN5vbjxSAO05DaVc5zvy8AAcD08JNUslHLlG6QNNQYHVrvv6myOeAsL6dUgTKiWeBKmsl9fxwa5InIASg_BQMElumr8uIW1T5HrJ_-b9_Say5HuSRzd6YjZ_PfhvRzZE-2izL9bVrmyoxn9F0mXq7X=w64-h64-s-no-gm?authuser=0" alt="Facebook" width="26" height="26" style="display:block; width:26px; height:26px; border:none;"></a></td>
+<td style="padding:0 6px;"><a href="https://www.instagram.com/kisi_sekuritas" target="_blank"><img src="https://lh3.googleusercontent.com/pw/AP1GczNeVWc6_i4hCv1OQ5Uiu3pcY1P9Oa0S9KwXY5YOfKirEuRWvZsTqlSfbMbfFmmiTX5Bm1rpxZmq3v2dxxWMYzInyXDUF_q6hVXg7oNE1AT0KlsdqxjUlZZrWgfd_atBSNRRLO-O52Cc7dBzf0XUVA8a=w64-h64-s-no-gm?authuser=0" alt="Instagram" width="26" height="26" style="display:block; width:26px; height:26px; border:none;"></a></td>
+<td style="padding:0 6px;"><a href="https://whatsapp.com/channel/0029VbCI5bDGU3BRoMWBZD3G" target="_blank"><img src="https://lh3.googleusercontent.com/pw/AP1GczPNyImqMjOpyoHEIns7EQxRyQSJFIYhkRHdl2jcLcjUon7QtD7F-dPl6zmkIipHYbz-va7oEIYE8ZMp9UfgTi15Dn5OpRCIEjHtmcZukKG8cI1L_S0iHVWR0RYzhyhoh5tNu0m2iWqNCH7xflfs4IEy=w256-h256-s-no-gm?authuser=0" alt="WhatsApp" width="26" height="26" style="display:block; width:26px; height:26px; border:none;"></a></td>
+<td style="padding:0 6px;"><a href="https://www.tiktok.com/@kisi_sekuritas" target="_blank"><img src="https://lh3.googleusercontent.com/pw/AP1GczM36ZMcUA-ywrM75cmndf-f0EGnpUfzM6Qo16rdrC0Q4OVMaeprVtNClo-VPhRg17Zggb1HlzKhlgUyBdZQGNSG5AoIf3LH68h97BAO8kOP3TKdZPPHDCcbH1nG4NQvAJpQf3AdXnJRfj-unEJUn6CI=w64-h64-s-no-gm?authuser=0" alt="TikTok" width="26" height="26" style="display:block; width:26px; height:26px; border:none;"></a></td>
+<td style="padding:0 6px;"><a href="https://www.youtube.com/@kisi_sekuritas" target="_blank"><img src="https://lh3.googleusercontent.com/pw/AP1GczOQGjIEo595U5UMsWDSYK6cfpxr5tIGlNWgnyeYWHROJyTw2wCnQhLPuMbawLAsRst8B5rWvk_j50ejvP0bhgD6adLh1ajgSSzLRA5XDLWPzMpWYSptGYxok_yg49ZyYKO9ODpL7FDBFubfS65F_o3Y=w64-h64-s-no-gm?authuser=0" alt="YouTube" width="26" height="26" style="display:block; width:26px; height:26px; border:none;"></a></td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+<td align="center">
+<p style="margin:0; font-family:Arial, sans-serif; font-size:11px; color:#999999; line-height:1.6;">
+PT Korea Investment And Sekuritas Indonesia<br>
+Berizin dan Diawasi oleh Otoritas Jasa Keuangan (OJK).
+</p>
+</td>
+</tr>
+</table>
+
+</td>
+</tr>
+
+</table>
+
+</td>
+</tr>
+</table>
+
+</center>
+
+</body>
+</html>`;
+}
+
+function renderPreview(){
+  const html = buildEmailHTML();
+  const frame = document.getElementById('previewFrame');
+  frame.srcdoc = html;
+}
+
+function downloadHTML(){
+  const html = buildEmailHTML();
+  const blob = new Blob([html], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dateStr = v('editionDate').replace(/[^a-zA-Z0-9]/g,'_');
+  a.href = url;
+  a.download = `KISI_Weekly_Picks_${dateStr || 'edisi'}.html`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ============== INIT ============== */
+function init(){
+  renderFundPicks();
+  renderBondPicks();
+  renderCalendar();
+  renderClasses();
+  renderPreview();
+
+  // auto-refresh preview when any input changes
+  document.getElementById('formBody').addEventListener('input', debounce(renderPreview, 400));
+}
+function debounce(fn, ms){
+  let t;
+  return function(...args){ clearTimeout(t); t = setTimeout(()=>fn.apply(this,args), ms); };
+}
+init();
+</script>
+
+</body>
+</html>

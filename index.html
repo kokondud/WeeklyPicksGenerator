@@ -472,9 +472,9 @@ function buildEmailHTML(){
   const fundPickRows = fundPicks.map(f => `
 <tr>
 <td style="padding:16px 0;border-top:1px solid #ECEFEE;">
-<table width="100%">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;table-layout:fixed;">
 <tr>
-<td style="padding:0px;">
+<td width="100%" style="padding:0px;">
 <table role="presentation" cellpadding="0" cellspacing="0">
 <tr>
 <td style="background:#e4f5e9;color:#1c8a4c;font-size:10px;font-weight:bold;padding:5px 12px;border-radius:20px;">${esc(f.category)}</td>
@@ -482,9 +482,9 @@ function buildEmailHTML(){
 </tr>
 </table>
 <div style="padding-top:10px;font-size:24px;font-weight:bold;color:#123827;">${esc(f.name)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="font-size:0;line-height:0;">&nbsp;</td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;"><tr><td style="font-size:0;line-height:0;">&nbsp;</td></tr></table>
 <div style="height:8px;"></div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;">
 <tr>
 <td width="34%" valign="top"><div style="font-size:10px;color:#7d8d85;">Min. Investasi</div><div style="padding-top:4px;font-size:14px;font-weight:bold;color:#123827;">${esc(f.min)}</div></td>
 <td width="33%" valign="top"><div style="font-size:10px;color:#7d8d85;">AUM</div><div style="padding-top:4px;font-size:14px;font-weight:bold;color:#123827;">${esc(f.aum)}</div></td>
@@ -500,17 +500,23 @@ function buildEmailHTML(){
   const bondPickRows = bondPicks.map((b,i) => `
 <tr>
 <td style="padding:18px 0;border-top:1px solid #ECEFEE;${i===bondPicks.length-1?"border-bottom:1px solid #ECEFEE;":""}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;table-layout:fixed;">
+<tr>
+<td width="100%">
 <table role="presentation" cellpadding="0" cellspacing="0">
 <tr><td style="background:#e4f5e9;color:#1c8a4c;font-size:10px;font-weight:bold;padding:5px 12px;border-radius:20px;">${esc(b.badge)}</td></tr>
 </table>
 <div style="padding-top:10px;font-size:24px;font-weight:bold;color:#123827;">${esc(b.code)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="font-size:0;line-height:0;">&nbsp;</td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;"><tr><td style="font-size:0;line-height:0;">&nbsp;</td></tr></table>
 <div style="height:8px;"></div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;">
 <tr>
 <td width="34%" valign="top"><div style="font-size:10px;color:#7d8d85;">Min. Investasi</div><div style="padding-top:4px;font-size:14px;font-weight:bold;color:#123827;">${esc(b.min)}</div></td>
 <td width="33%" valign="top"><div style="font-size:10px;color:#7d8d85;">Jatuh Tempo</div><div style="padding-top:4px;font-size:14px;font-weight:bold;color:#123827;">${esc(b.maturity)}</div></td>
 <td width="33%" valign="top"><div style="font-size:10px;color:#7d8d85;">Yield To Maturity</div><div class="stat-num" style="padding-top:4px;font-size:28px;font-weight:bold;color:#20b15a;">${esc(b.ytm)}</div></td>
+</tr>
+</table>
+</td>
 </tr>
 </table>
 </td>
@@ -522,19 +528,19 @@ function buildEmailHTML(){
 <div style="font-size:12px;color:#7A8C84;">${esc(c.day)}</div>
 <div style="padding-top:4px;font-size:24px;font-weight:bold;color:#143C2D;">${esc(c.date)}</div>
 </td>
-<td style="padding:18px;${i<calendarItems.length-1?"border-bottom:1px solid #EEF2F1;":""}">
+<td width="100%" style="padding:18px;${i<calendarItems.length-1?"border-bottom:1px solid #EEF2F1;":""}">
 <div style="font-size:15px;font-weight:bold;color:#143C2D;">${esc(c.title)}</div>
 <div style="padding-top:6px;font-size:13px;color:#7A8C84;">${esc(c.desc)}</div>
 </td>
 </tr>`).join('');
 
   const classRows = classes.map(c => `
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:10px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;background:#ffffff;border-radius:10px;">
 <tr>
 <td width="60" style="padding:14px 0 14px 14px;" valign="top">
 <img src="${esc(c.photo)}" width="56" height="56" alt="Foto Pembicara" style="border-radius:50%;display:block;object-fit:cover;">
 </td>
-<td style="padding:14px 14px 14px 12px;" valign="top">
+<td width="100%" style="padding:14px 14px 14px 12px;" valign="top">
 <b style="color:#123827;font-size:15px;">${esc(c.title)}</b><br>
 <span style="color:#60746b;font-size:12px;">${esc(c.when)}</span><br>
 <span style="color:#3c4c45;font-size:12px;">Bersama <b>${esc(c.speaker)}</b></span>
@@ -571,19 +577,19 @@ ${esc(v('preheader'))}
 <!-- HERO -->
 <tr>
 <td style="background:#0F2F24;padding:20px 40px;">
-<table width="100%" cellpadding="0" cellspacing="0" border="0">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" style="width:100%;table-layout:fixed;">
 <tr>
-<td valign="middle">
-<img src="https://lh3.googleusercontent.com/pw/AP1GczOdShPykgJLBSOxR2vXok_-zC7vR6LiDC3vRkFsT0Jf2FslnXw4XYnZrbwzfdpaB6D06PyFJPkw7bPbHLtiXtBVZeE5c9ywKVq0Q5JoI3WwKlCZH_4-YfMjBa4w4nUIxizs66uOoYNhPdcfv-fNvnU=w1920-h330-s-no-gm?authuser=0" alt="Korea Investment &amp; Sekuritas Indonesia" width="160" style="width:180px;height:auto;display:block;border:none;">
-</td>
-<td align="right" valign="middle">
-<table cellpadding="0" cellspacing="0" border="0">
+<td width="55%" align="left" valign="middle">
+<table cellpadding="0" cellspacing="0" border="0" role="presentation">
 <tr>
 <td bgcolor="#1a4a2e" style="border:1px solid #3a7a5a;border-radius:6px;padding:5px 12px;">
 <span style="font-size:10px;color:#a8dfc4;font-weight:bold;letter-spacing:1px;font-family:Arial,sans-serif;text-transform:uppercase;">WEEKLY INVESTMENT PICKS</span>
 </td>
 </tr>
 </table>
+</td>
+<td width="45%" align="right" valign="middle">
+<img src="https://lh3.googleusercontent.com/pw/AP1GczOdShPykgJLBSOxR2vXok_-zC7vR6LiDC3vRkFsT0Jf2FslnXw4XYnZrbwzfdpaB6D06PyFJPkw7bPbHLtiXtBVZeE5c9ywKVq0Q5JoI3WwKlCZH_4-YfMjBa4w4nUIxizs66uOoYNhPdcfv-fNvnU=w1920-h330-s-no-gm?authuser=0" alt="Korea Investment &amp; Sekuritas Indonesia" width="160" style="width:160px;height:auto;display:block;border:none;">
 </td>
 </tr>
 </table>
@@ -657,12 +663,12 @@ ${esc(v('marketNarrative'))}
 <h2 style="margin:0;font-size:28px;font-family:Arial,Helvetica,sans-serif;color:#143C2D;">💎 Fund Spotlight</h2>
 <p style="margin:10px 0 14px;font-size:14px;line-height:24px;color:#6B7D74;font-family:Arial,Helvetica,sans-serif;">Pilihan reksa dana terbaik minggu ini berdasarkan performa pada masing-masing kategori.</p>
 
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #CFE3D9;border-radius:18px;background:#FAFCFB;box-shadow:0 1px 4px rgba(20,60,45,0.06);">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #CFE3D9;border-radius:18px;background:#FAFCFB;box-shadow:0 1px 4px rgba(20,60,45,0.06);">
 <tr>
 <td style="padding:28px;">
-<table width="100%">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;table-layout:fixed;">
 <tr>
-<td valign="top">
+<td width="100%" valign="top">
 <table role="presentation" cellpadding="0" cellspacing="0">
 <tr><td style="display:inline-block;padding:8px 14px;background:#FFF1E7;border-radius:20px;font-size:12px;font-weight:bold;color:#D9720C;">${esc(v('ff_badge'))}</td></tr>
 </table>
@@ -670,7 +676,7 @@ ${esc(v('marketNarrative'))}
 <div style="font-size:13px;color:#20B15A;font-weight:bold;">${esc(v('ff_category'))}</div>
 <div style="font-size:30px;font-weight:bold;color:#143C2D;line-height:38px;">${esc(v('ff_name'))}</div>
 <div style="height:10px;"></div>
-<table width="100%">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;">
 <tr>
 <td width="100%">
 <div style="font-size:12px;color:#7d8d85;">Return 1 Tahun</div>
@@ -701,7 +707,7 @@ ${esc(v('marketNarrative'))}
 <div style="height:28px;"></div>
 
 <div style="font-size:18px;font-weight:bold;color:#143C2D;padding-bottom:14px;">Top Return by Category</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;">
 ${fundPickRows}
 </table>
 
@@ -719,15 +725,15 @@ ${fundPickRows}
 <h2 style="margin:0;font-size:28px;font-family:Arial,Helvetica,sans-serif;color:#143C2D;">💎 Bond Spotlight</h2>
 <p style="margin:10px 0 14px;font-size:14px;line-height:24px;color:#6B7D74;font-family:Arial,Helvetica,sans-serif;">Obligasi pilihan minggu ini berdasarkan analisis tim KISI.</p>
 
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAFCFB;border:1px solid #DCE9E3;border-radius:18px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;background:#FAFCFB;border:1px solid #DCE9E3;border-radius:18px;">
 <tr>
 <td style="padding:28px;">
-<table width="100%" cellpadding="0" cellspacing="0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;table-layout:fixed;">
 <tr>
-<td valign="top">
+<td width="100%" valign="top">
 <div style="display:inline-block;padding:8px 14px;background:#FFF8E9;border-radius:20px;font-size:12px;font-weight:bold;color:#C97A00;">BEST BOND</div>
 <div style="height:16px;"></div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;">
 <tr>
 <td width="50%" valign="top">
 <div style="font-size:12px;font-weight:bold;color:#C97A00;">${esc(v('bb_type'))}</div>
@@ -760,7 +766,7 @@ ${fundPickRows}
 <div style="height:32px;"></div>
 
 <div style="font-size:18px;font-weight:bold;color:#143C2D;padding-bottom:14px;">Bond Picks Lainnya</div>
-<table width="100%" cellpadding="0" cellspacing="0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;">
 ${bondPickRows}
 </table>
 
@@ -777,7 +783,7 @@ ${bondPickRows}
 <td style="padding:0 40px 50px 40px;">
 <h2 style="margin:0;font-size:28px;font-family:Arial,Helvetica,sans-serif;color:#143C2D;">📅 Investment Calendar</h2>
 <p style="margin:10px 0 28px;font-size:15px;line-height:24px;color:#6B7D74;">Agenda penting yang berpotensi memengaruhi pergerakan pasar minggu ini.</p>
-<table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E5ECE8;border-radius:16px;background:#FFFFFF;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;border:1px solid #E5ECE8;border-radius:16px;background:#FFFFFF;">
 ${calendarRows}
 </table>
 </td>
@@ -789,9 +795,9 @@ ${calendarRows}
 <h2 style="margin:0;font-size:28px;font-family:Arial,Helvetica,sans-serif;color:#143C2D;">🎓 Academy Spotlight</h2>
 <p style="margin:10px 0 28px;font-size:15px;line-height:24px;color:#6B7D74;">Ikuti webinar pilihan minggu ini dan tingkatkan pengetahuan investasimu bersama Investment Specialist KISI.</p>
 
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAFCFB;border:1px solid #DCE9E3;border-radius:18px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background:#FAFCFB;border:1px solid #DCE9E3;border-radius:18px;">
 <tr>
-<td style="padding:28px;">
+<td width="100%" style="padding:28px;">
 <table role="presentation" cellpadding="0" cellspacing="0">
 <tr>
 <td style="display:inline-block;padding:8px 14px;background:#EEF8F2;border-radius:20px;font-size:12px;font-weight:bold;color:#20B15A;">⭐ WEBINAR PILIHAN</td>
@@ -803,7 +809,7 @@ ${calendarRows}
 <div style="height:18px;"></div>
 <div style="font-size:28px;font-weight:bold;line-height:36px;color:#143C2D;">${esc(v('wb_title'))}</div>
 <div style="height:20px;"></div>
-<table width="100%">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;">
 <tr>
 <td width="50%" valign="top">
 <div style="font-size:12px;color:#8A9792;">Pembicara</div>
